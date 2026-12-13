@@ -1643,12 +1643,17 @@
         document.getElementById("hdrTitle").textContent = meta.title || "HSC English 2nd Paper";
         document.getElementById("hdrSubtitle").textContent = `${meta.brand || "MADE BY ERC-YAN"} • ${meta.author || "MD SAMIUL ISLAM"}`;
 
+        // Migrate legacy default owner PIN if it was previously saved as "2027"
+        if (localStorage.getItem(LS_KEYS.ownerPin) === "2027") {
+          localStorage.removeItem(LS_KEYS.ownerPin);
+        }
+
         function tryUnlock() {
           const entered = (document.getElementById("lockPassInput").value || "").trim();
           const savedStudent = localStorage.getItem(LS_KEYS.studentPass) || (meta.studentPasswordDefault || "2027");
-          const savedOwner = localStorage.getItem(LS_KEYS.ownerPin) || (meta.ownerPinDefault || "2027");
+          const savedOwner = localStorage.getItem(LS_KEYS.ownerPin) || (meta.ownerPinDefault || "Kingrafi");
           if (entered === savedOwner || entered === savedStudent) {
-            isOwnerMode = (entered === savedOwner);
+            isOwnerMode = (entered === savedOwner && entered !== savedStudent);
             document.getElementById("lockScreen").style.display = "none";
             document.getElementById("appShell").style.display = "block";
             document.getElementById("openOwnerBtn").style.display = isOwnerMode ? "inline-block" : "none";
