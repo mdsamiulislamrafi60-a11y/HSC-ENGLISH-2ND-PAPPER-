@@ -688,6 +688,37 @@
       text-align: center;
     }
 
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 10px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: var(--text-1);
+    }
   </style>
 </head>
 <body>
@@ -733,12 +764,16 @@
         <div class="stat-card"><div class="stat-num" id="cntGrammarTopics">১২</div><div class="stat-lbl">HSC গ্রামার টপিক</div></div>
         <div class="stat-card"><div class="stat-num" id="cntGrammarSets">০</div><div class="stat-lbl">গ্রামার প্র্যাকটিস সেট</div></div>
         <div class="stat-card"><div class="stat-num" id="cntWritingModels">০</div><div class="stat-lbl">রাইটিং প্র্যাকটিস ও মডেল</div></div>
-        <div class="stat-card"><div class="stat-num">৩+১</div><div class="stat-lbl">মডেল টেস্ট মোড (৬০/৪০/১০০)</div></div>
+        <div class="stat-card"><div class="stat-num">৩+৩</div><div class="stat-lbl">মডেল টেস্ট মোড (৬০/৪০/১০০ + বোর্ড পেপার)</div></div>
       </section>
 
       <!-- PANEL 1: HSC 2027 GRAMMAR RULEBOOKS -->
       <section id="panelRulebooks" class="panel">
-        <div class="wb-note-box" style="margin-bottom:12px;">📖 <strong>HSC 2027 ফুল সিলেবাস রুলবুক (Step 1):</strong> প্রতিটি টপিকের বোর্ড শর্টকাট, ব্যতিক্রম ও উদাহরণ এখানে ধাপে ধাপে যুক্ত হচ্ছে। এখন <strong>Articles</strong> সম্পূর্ণ রুলবুক সক্রিয়!</div>
+        <div class="wb-note-box" style="margin-bottom:12px;">📖 <strong>HSC 2027 পূর্ণাঙ্গ সিলেবাস রুলবুক (১২/১২ টপিক সম্পূর্ণ সক্রিয়!):</strong> সব ১২টি গ্রামার টপিকের বোর্ড শর্টকাট, ব্যতিক্রম, উদাহরণ + <strong>১৫১টি A–Z Appropriate Prepositions</strong> ও <strong>২৬টি HSC Proverbs</strong> কুইজ ড্রিল এখানে একসাথে পাচ্ছো।</div>
+        <details style="margin-bottom:12px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--bg-1);">
+          <summary style="cursor:pointer;font-weight:700;color:var(--accent);">📋 HSC 2027 পূর্ণাঙ্গ সিলেবাস ও নম্বর বণ্টন (Q1–Q16 = ১০০ নম্বর)</summary>
+          <div id="syllabusTableWrap" class="table-wrap" style="margin-top:10px;"></div>
+        </details>
         <div class="chip-row" id="ruleTopicChips"></div>
         <div id="rulebookContent"></div>
       </section>
@@ -746,6 +781,9 @@
       <!-- PANEL 2: 12-FORMAT INTERACTIVE GRAMMAR PRACTICE BANK -->
       <section id="panelGrammarBank" class="panel active">
         <div class="wb-note-box" style="margin-bottom:12px;">🧠 <strong>স্মার্ট প্র্যাকটিস + 📸 খাতার ছবি যাচাই সক্রিয়:</strong> অ্যাপে টাইপ করে অথবা <strong>নিজের খাতায় লিখে ছবি আপলোড করে</strong> AI দিয়ে যাচাই করো! বিকল্প সঠিক উত্তর ও অন্য বইয়ের ফ্রিহ্যান্ড উত্তর ন্যায্যভাবে গৃহীত হয় এবং ভুল হলে বাংলায় স্পষ্ট কারণ দেখানো হয়।</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <input type="text" id="grammarSearchInput" class="input-field" placeholder="🔍 গ্রামার সেট খুঁজো (যেমন: Dhaka Board, Set 15, Patriotism, River...)" style="flex:1;min-width:220px;margin:0;" />
+        </div>
         <div class="chip-row" id="grammarBankTopicChips"></div>
         <div id="grammarBankList"></div>
       </section>
@@ -992,6 +1030,8 @@
       let activeWritingGuideId = (window.WRITING_GUIDES && window.WRITING_GUIDES[0]) ? window.WRITING_GUIDES[0].id : "formal-letter-email";
       let activeWbId = (window.WORKBENCH_CONFIGS && window.WORKBENCH_CONFIGS[0]) ? window.WORKBENCH_CONFIGS[0].id : "wb-transform";
       let activeGrammarFilter = "all";
+      let activeGrammarPage = 1;
+      const GRAMMAR_PAGE_SIZE = 20;
       let activeWritingFilter = "all";
       let activeBlankInput = null;
       let mtMode = "grammar60";
@@ -1674,6 +1714,8 @@
 
       // ---------------- SYLLABUS & RULEBOOK RENDERER ----------------
       function renderSyllabusTable() {
+        const wrap = document.getElementById("syllabusTableWrap");
+        if (!wrap) return;
         const bp = window.SYLLABUS_BLUEPRINT || [];
         const rows = bp.map((item) => `
           <tr>
@@ -1691,6 +1733,7 @@
       }
 
       function renderRulebooks() {
+        renderSyllabusTable();
         const list = window.GRAMMAR_RULEBOOKS || [];
         const chips = document.getElementById("ruleTopicChips");
         if (!chips) return;
@@ -2227,10 +2270,33 @@
           const btn = e.target.closest("button[data-gfilt]");
           if (!btn) return;
           activeGrammarFilter = btn.getAttribute("data-gfilt");
+          activeGrammarPage = 1;
           renderGrammarBank();
         };
 
-        const filtered = (window.GRAMMAR_BANK || []).filter(s => activeGrammarFilter === "all" || s.topicKey === activeGrammarFilter);
+        const gSearch = document.getElementById("grammarSearchInput");
+        if (gSearch && !gSearch.dataset.bound) {
+          gSearch.dataset.bound = "1";
+          gSearch.addEventListener("input", () => { activeGrammarPage = 1; renderGrammarBank(); });
+        }
+        const gq = (gSearch ? gSearch.value : "").trim().toLowerCase();
+        const filtered = (window.GRAMMAR_BANK || []).filter(s => {
+          if (activeGrammarFilter !== "all" && s.topicKey !== activeGrammarFilter) return false;
+          if (gq && !(s.title + " " + (s.board || "") + " " + s.topicKey + " " + s.id).toLowerCase().includes(gq)) return false;
+          return true;
+        });
+        const totalPages = Math.max(1, Math.ceil(filtered.length / GRAMMAR_PAGE_SIZE));
+        if (activeGrammarPage > totalPages) activeGrammarPage = totalPages;
+        const startIdx = (activeGrammarPage - 1) * GRAMMAR_PAGE_SIZE;
+        const pageSlice = filtered.slice(startIdx, startIdx + GRAMMAR_PAGE_SIZE);
+        const pagerHtml = totalPages > 1 ? `
+          <div class="pager-bar">
+            <span>দেখানো হচ্ছে <strong>${toBnNum(startIdx + 1)}–${toBnNum(Math.min(startIdx + GRAMMAR_PAGE_SIZE, filtered.length))}</strong> / মোট <strong>${toBnNum(filtered.length)}</strong>টি সেট (পৃষ্ঠা ${toBnNum(activeGrammarPage)}/${toBnNum(totalPages)})</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-gpage="prev" ${activeGrammarPage <= 1 ? "disabled" : ""}>◀ আগের পাতা</button>
+              <button type="button" class="btn-secondary" data-gpage="next" ${activeGrammarPage >= totalPages ? "disabled" : ""}>পরের পাতা ▶</button>
+            </div>
+          </div>` : "";
         const container = document.getElementById("grammarBankList");
         const prepAzBanner = (activeGrammarFilter === "prepositions" && Array.isArray(window.APPROPRIATE_PREPOSITIONS_AZ))
           ? `<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);">
@@ -2250,13 +2316,22 @@
                <button type="button" class="btn-primary" id="jumpToProverbsDrillBtn" style="padding:8px 14px;font-size:0.88rem;">📜 ২৬টি প্রবাদ ড্রিল খুলুন</button>
              </div>`
           : "";
-        container.innerHTML = prepAzBanner + provBanner + filtered.map(s => buildGrammarSetHtml(s, "prac")).join("");
+        container.innerHTML = prepAzBanner + provBanner + pagerHtml + (pageSlice.length ? pageSlice.map(s => buildGrammarSetHtml(s, "prac")).join("") : '<div class="card" style="text-align:center;color:var(--text-2);">কোনো গ্রামার সেট পাওয়া যায়নি। অন্য কীওয়ার্ড দিয়ে চেষ্টা করো।</div>') + pagerHtml;
+        container.querySelectorAll("button[data-gpage]").forEach(btn => {
+          btn.onclick = () => {
+            const dir = btn.getAttribute("data-gpage");
+            if (dir === "prev" && activeGrammarPage > 1) activeGrammarPage--;
+            if (dir === "next" && activeGrammarPage < totalPages) activeGrammarPage++;
+            renderGrammarBank();
+            container.scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+        });
         const provJump = document.getElementById("jumpToProverbsDrillBtn");
         if (provJump) {
           provJump.onclick = () => {
             activeRuleTopicId = "rule-completing-sentences";
             renderRulebooks();
-            const rbTab = document.querySelector('.tab-btn[data-tab="panelRulebook"]');
+            const rbTab = document.querySelector('.nav-tab[data-panel="panelRulebooks"]');
             if (rbTab) rbTab.click();
             setTimeout(() => {
               const card = document.getElementById("proverbsDrillCard");
@@ -2269,7 +2344,7 @@
           jumpBtn.onclick = () => {
             activeRuleTopicId = "rule-prepositions";
             renderRulebooks();
-            const rbTab = document.querySelector('.tab-btn[data-tab="panelRulebook"]');
+            const rbTab = document.querySelector('.nav-tab[data-panel="panelRulebooks"]');
             if (rbTab) rbTab.click();
             setTimeout(() => {
               const card = document.getElementById("azPrepDrillCard");
@@ -2674,7 +2749,9 @@
             grammar60: "শুধু গ্রামার (৬০ নম্বর)",
             writing40: "শুধু রাইটিং (৪০ নম্বর)",
             full100: "ফুল সিলেবাস (১০০ নম্বর)",
-            drill5: "টপিক ড্রিল (৫ নম্বর)"
+            drill5: "টপিক ড্রিল (৫ নম্বর)",
+            curated1: "বোর্ড স্ট্যান্ডার্ড মডেল টেস্ট #১ (১০০ নম্বর)",
+            curated2: "বোর্ড স্ট্যান্ডার্ড মডেল টেস্ট #২ (১০০ নম্বর)"
           };
           const modeLabel = modeLabelMap[mtMode] || "মডেল টেস্ট";
 
